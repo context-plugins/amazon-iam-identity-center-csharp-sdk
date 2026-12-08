@@ -1,0 +1,31 @@
+using System;
+using System.Text.Json.Serialization;
+using AmazonIamIdentityCenter.Core.Enum;
+
+namespace AmazonIamIdentityCenter.Models.Enums;
+
+/// <summary>
+/// Indicates the reason for an access denial when returned by KMS while accessing a Customer Managed KMS key. For non-KMS access-denied errors, this field is not included.
+/// </summary>
+[JsonConverter(typeof(StringEnumConverter<ReasonKmsaccessdenied>))]
+public sealed class ReasonKmsaccessdenied : OpenStringEnum<ReasonKmsaccessdenied>
+{
+    private ReasonKmsaccessdenied(string value) : base(value)
+    {
+    }
+
+    public static readonly ReasonKmsaccessdenied KmsAccessDenied = new("KMS_ACCESS_DENIED");
+
+    public TResult Match<TResult>(Func<TResult> onKmsAccessDenied, Func<string, TResult> otherwise) =>
+        this switch
+        {
+            _ when this == KmsAccessDenied => onKmsAccessDenied(),
+            _ => otherwise(Value)
+        };
+
+    public void Match(Action onKmsAccessDenied, Action<string> otherwise)
+    {
+        if (this == KmsAccessDenied) onKmsAccessDenied();
+        else otherwise(Value);
+    }
+}
